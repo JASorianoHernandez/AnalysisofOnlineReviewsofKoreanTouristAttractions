@@ -1,0 +1,357 @@
+\documentclass[sigconf]{acmart}
+
+\copyrightyear{2026}
+\acmYear{2026}
+\setcopyright{none}
+\renewcommand\footnotetextcopyrightpermission[1]{}   % borra el bloque inferior y el logo CC
+\settopmatter{printacmref=false}                     % borra el bloque "ACM Reference Format"
+
+\usepackage{booktabs}
+\usepackage{dblfloatfix}   % coloca el table* de M2 cerca de su texto, no al final
+\usepackage{xurl}          % permite cortar URLs largas en cualquier punto (evita overfull)
+
+\begin{document}
+\title{Visit Context and Review Outcomes: An Empirical Analysis of Online
+  Reviews of Korean Tourist Attractions}
+
+\author{Jorge Ad\'an Soriano Hern\'andez}
+\affiliation{%
+  \department{Department of Data Science}
+  \institution{Hoseo University}
+  \city{Asan}
+  \state{Chungcheongnam-do}
+  \country{South Korea}}
+\email{ja.soriano.kr@gmail.com}
+
+\renewcommand{\shortauthors}{Soriano Hern\'andez}
+
+\begin{abstract}
+The influence of the reviews on the idea of visiting or revisiting a
+place could be affected not only by the rating that the visitor can see
+in the place, but also other several factors such as the number of
+reviewers, the photos attached to the place he intends to visit and even
+other factors such as the length of the review and the sentiment
+associated with the review. The Republic of Korea is a place where
+technology especially mobile phones and computers are attached to the
+daily life and these factors take a more active role than other places in
+the world. Korea not only has its own maps, reviews and online platforms
+in relation with world widely used platforms, but also affects places
+through other phenomena such as review terror or review bombing, where
+those places with high ratings are affected under the gray areas that
+those platforms offer. With this background, this study does not aim to
+solve review manipulation but to understand the phenomenon through
+exploratory analysis that can help to give explainability under specific
+conditions such as different logistic regressions to 29 places around
+Korea, particularly, in Seoul and Busan spotlight places with thousands
+of reviews that helps to predict if a visitor potentially can revisit a
+place or the rating that could be graded with factors, with those factors
+this study shows there is an association with things such as crowding
+places, long time waiting periods, and other factors that, even could be
+considered obvious, this study aims to prove statistically these
+considerations and shed light on other research to encourage to follow
+this research line.
+\end{abstract}
+
+\keywords{online reviews; visit context; revisit; star rating;
+  Naver Place; tourism; logistic regression}
+
+\maketitle
+
+% ---------- Forzar cuerpo a 10pt (acmart está fijo en 9pt; esto lo fuerza) ---------
+\makeatletter
+\renewcommand\normalsize{\@setfontsize\normalsize{10pt}{12pt}}
+\makeatother
+\normalsize
+
+% ---------- Quitar encabezado (congreso izq. + apellido der.) ---------
+\renewcommand{\shortauthors}{}
+\pagestyle{plain}
+\thispagestyle{plain}
+
+\section{Introduction}
+
+Nowadays the decision to go or no into a place it is not only under
+a single decision, moreover, the necessity of take a look into a place
+previously is extremely common and to take a look in the reviews of a place
+before going to has a considerate weight. Korea in comparison with overseas
+provides to the users their own platform as Kakao and Naver with considerations 
+over the locals when they choose a place to go. 
+
+Previously work have done analyses reviews through the text isolated and aggregate reviews
+and their impact under business markets.\cite{lee2026} and the visit context could be lost. 
+For the purpose of this work, the visit context will be defined as the group of factor that
+captured the intention of a visit into a place, for example, visit purpose, wait experience,
+reservation needed, etc. in addition to  a text based sentiment score associated to each review.
+Under this concept, this work purpose to answer the upcoming questions.
+
+
+\begin{itemize}
+  \item RQ1: How do visit context and reviewer characteristics
+        shape the probability that a review is written by a returning
+        visitor?
+  \item RQ2: How do visit context and reviewer characteristics
+        shape the probability of each star-rating category (five stars,
+        four to four and a half stars, three and a half or fewer)?
+\end{itemize}
+
+After introducing those 2 questions, this work contributes with a statistical review 
+of how the visit's context factor are related, not only into the revisit but also the rating
+of a place.
+
+\section{Related Work}
+% =====================================================================
+
+The present work bases its background on four prior works. Tourism segmentation research shows
+that the main purpose and the companion type are the most influential factors when evaluating
+a place to visit \cite{bae2017, chang2021, ko2018}, which justifies using the visit context as a
+predictor. Service quality, more specifically SERVQUAL by Parasuraman, Zeithaml and Berry
+\cite{servqual1988}, shows that waiting to enter a place is a deficiency in the capacity to respond,
+whereas a reservation is considered a planning factor. Lastly, Karabila \cite{karabila2024}
+developed a family of BERT-based sentiment classifiers that achieve good performance to analyze
+consumer behavior in reviews. Lee et al.\ \cite{lee2026} point out that review characteristics can
+influence the performance of a Korean business. However, these works operate on aggregated,
+weekly batched data, which averages away the context of each individual review, so the
+review-level visit context that Naver Place records remains unexplored.
+
+This work aims to close that gap through building two models: the first, a binary logit
+revisit model, and the second, a multinomial logit model to predict the rating.
+
+
+\section{Data}
+% =====================================================================
+\subsection{Data Collection}
+In this work the data were collected from 29 tourist attractions around the most trending
+spots in Korea with more than 14K reviews (14,401) written in Korean around Seoul and Busan scraped
+from Naver map. For the purpose of this work 11,165 with only text review were used for the model M1 and 4,044 
+include both text and star rating useful for the model M2. For a balanced sample, the minimum of each spot's review
+number is 30 and includes different categories across palaces, traditional market, museums and parks.
+% 125 para data collection
+
+\subsection{Variables}
+During the scrap part, not only the text and star rating were found but other variables that
+could help for the exploratory analysis, including the ones in the tables \ref{tab:vars}
+The data scraped found a unbalance between 5 stars and the remaining ones, making so difficult to predict as
+an ordinal model, so, for this work, the effect of 5 stars is more important than below it, however
+the model uses a 3 categories scale (LOW $\le 3.5$ stars; MID 4--4.5 stars; TOP 5
+stars) for model 2, the sentiment score was graded via KLUE-BERT and the remaining variables are detailed as follows.
+
+\begin{table}[t]
+  \caption{Variables used in the analysis.}
+  \label{tab:vars}
+  \small
+  \begin{tabular}{lllcc}
+    \toprule
+    Variable & Description & Type & M1 & M2\\
+    \midrule
+    sentiment        & BERT sentiment $[-1,1]$ & continuous & \checkmark & \checkmark\\
+    waited           & Queued at entrance      & binary     & \checkmark & \checkmark\\
+    ln(1+followers)  & Reviewer followers      & continuous & \checkmark & \checkmark\\
+    is\_tourist      & Purpose = travel        & binary     & \checkmark & --\\
+    comp\_alone      & Solo visit              & binary     & \checkmark & --\\
+    ln(1+reviews)    & Prior reviews           & continuous & \checkmark & --\\
+    ln(1+photos)     & Photos in review        & continuous & --         & \checkmark\\
+    season\_autumn   & Visit in autumn         & binary     & --         & \checkmark\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+
+\section{Methodology}
+This work uses two models (M1 and M2), the first one to predict the revisit and the second to predict
+the star rating (grouped into LOW / MID / TOP) according to the previous point, the interpretation of the revisit and rating pursue 
+latent satisfaction factor, and their weak empirical correlation ($r=0.08$, $p<0.001$) justifies
+the modelling of each variable in an independent way.
+
+\subsection{Study 1: Revisit (Binary Logit)}
+Model 1 is a binary logistic regression across the factors defined in Table~\ref{tab:vars},
+including a fixed effect $\delta_j$ for each review place. Writing
+$p_{ij}=P(\text{Revisit}_{ij}{=}1)$, the model uses the logit (log-odds) link,
+$\operatorname{logit}(p_{ij})=\log\frac{p_{ij}}{1-p_{ij}}$, as follows:
+\begin{equation*}
+\begin{aligned}
+\log\frac{p_{ij}}{1-p_{ij}} = {}& \alpha
+  + \beta_1\,\text{waited}_{ij} + \beta_2\,\text{tourist}_{ij}\\
+  &+ \beta_3\,\text{sentiment}_{ij} + \beta_4\,\text{alone}_{ij}\\
+  &+ \beta_5\,\ln(1{+}\text{reviews}_{ij})\\
+  &+ \beta_6\,\ln(1{+}\text{followers}_{ij}) + \delta_j .
+\end{aligned}
+\end{equation*}
+for review $i$ at place $j$. Equivalently, in probability form
+$p_{ij}=1/(1+e^{-\eta_{ij}})$, where $\eta_{ij}$ is the right-hand side, and $\exp(\beta)$
+is the odds ratio of each predictor.
+
+\subsection{Study 2: Rating (Multinomial Logit)}
+Model 2 regresses the 3-class rating with \textbf{LOW as the reference}, so each
+coefficient reads directly as how a factor moves a review \emph{up} from the lowest
+ratings. The model includes sentiment, waited, ln(1+followers), ln(1+photos), and
+season\_autumn. For each non-reference category $k\in\{\text{MID},\text{TOP}\}$:
+\begin{equation*}
+\begin{aligned}
+\log\frac{P(Y_{ij}{=}k)}{P(Y_{ij}{=}\text{LOW})} = {}& \alpha_k
+  + \gamma_{k1}\,\text{sentiment}_{ij} + \gamma_{k2}\,\text{waited}_{ij}\\
+  &+ \gamma_{k3}\,\ln(1{+}\text{followers}_{ij})\\
+  &+ \gamma_{k4}\,\ln(1{+}\text{photos}_{ij})\\
+  &+ \gamma_{k5}\,\text{autumn}_{ij} + \delta_{jk} .
+\end{aligned}
+\end{equation*}
+A Brant test was made previously for proportional odds, but analyzing the
+results ($\chi^2=18.8$, df$=7$, $p=0.009$) an ordered-logit model was
+rejected and a category-specific model was used instead. This multinomial
+model estimates two logistic regressions at the same time (MID vs LOW and
+TOP vs LOW) for review $i$ at place $j$, with $k$ the comparison.
+
+
+
+% =====================================================================
+\section{Results}
+% =====================================================================
+In both cases, Model 1 and Model 2 the models lie in an acceptable range,
+pseudo-$R^2$ value of 0.201 for model M1 and 0.190 for Model M2, for the
+model M1 being binary also includes a 5-fold cross-validation~\cite{kohavi1995} AUC with an
+average of 0.78 (Table~\ref{tab:cv}).
+
+\begin{table}[t]
+  \caption{Cross-validation metrics for Model 1 (revisit), 5-fold grouped
+  by reviewer so no reviewer appears in both train and test.}
+  \label{tab:cv}
+  \begin{tabular}{crrr}
+    \toprule
+    Fold & $N$ & AUC & Accuracy\\
+    \midrule
+    1   & 2{,}233 & 0.839 & 0.777\\
+    2   & 2{,}233 & 0.797 & 0.824\\
+    3   & 2{,}233 & 0.751 & 0.781\\
+    4   & 2{,}233 & 0.759 & 0.785\\
+    5   & 2{,}233 & 0.756 & 0.806\\
+    \midrule
+    Avg & 11{,}165 & 0.780 & 0.795\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/roc_m1.png}
+  \caption{Model 1 ROC curves from five-fold cross-validation grouped by
+  reviewer AUC $=0.78$.}
+  \Description{ROC curves for Model 1: five per-fold curves and a pooled
+  out-of-fold curve, all above the chance diagonal, with AUC around 0.78.}
+  \label{fig:roc_m1}
+\end{figure}
+
+\subsection{RQ1: Revisit}
+For the revisit, Model 1 shows that all predictors are significant with $p$ values under $0.001$.
+While waiting at the entrance is the strongest negative effect, the reviews reveal that reviewers 
+that had to wait are more likely not to go back than the ones who don't. On the other hand, solo visit has the strongest positive effect: its odds ratio ($2.26$) is more than four times that of waiting ($0.54$). Sentiment also is considered a
+negative factor for the first time visitors. Model 1's AUC is shown in the figure across the cross-validation verifying a decent discrimination between returning and first-time reviewers.
+
+\begin{table}[t]
+  \caption{Model 1: binary logistic regression of Revisit, pseudo-$R^2=0.201$.}
+  \label{tab:m1}
+  \begin{tabular}{lrrr}
+    \toprule
+    Variable & $B$ (SE) & $p$ & $\exp(B)$\\
+    \midrule
+    Waited to enter        & $-0.62$ (0.19) & 0.001   & 0.54\\
+    Tourist (travel)       & $-0.59$ (0.14) & $<.001$ & 0.55\\
+    Sentiment              & $-0.30$ (0.08) & $<.001$ & 0.74\\
+    Alone (solo visit)     & $0.82$ (0.15)  & $<.001$ & 2.26\\
+    ln(1+reviews)          & $0.27$ (0.06)  & $<.001$ & 1.31\\
+    ln(1+followers)        & $0.21$ (0.04)  & $<.001$ & 1.23\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/forest_m1.png}
+  \caption{Model 1 odds ratios.}
+  \Description{Forest plot of Model 1 odds ratios: waited, tourist and
+  sentiment below 1; alone, ln(reviews) and ln(followers) above 1.}
+  \label{fig:m1}
+\end{figure}
+
+\subsection{RQ2: Rating}
+
+On the other hand, taking into consideration LOW (3.5 stars or less) as reference, the model shows
+directly what factors affect the probability of getting a higher rating. Sentiment still has the
+biggest effect (exp(B) 10.2 for MID and 23.1 for TOP), where a positive text is strongly associated
+with better rating values. The waiting effect (0.39 and 0.32) indicates that
+a person who had to wait is more likely not to reach a MID or TOP value. Other external
+factors can also influence the model, such as the number of pictures and the number of followers.
+Finally, an interesting significant effect between LOW and TOP is autumn, which is well known
+as the season when travellers visit the most.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/forest_m2_stacked.png}
+  \caption{Model 2 odds ratios with 95\% CI (log scale), reference = LOW.
+  Top: MID vs LOW. Bottom: TOP vs LOW. Values above 1 raise the odds of a
+  higher rating; waiting is the only factor below 1.}
+  \Description{Two-panel forest plot of Model 2 odds ratios for MID vs LOW
+  and TOP vs LOW, reference LOW.}
+  \label{fig:m2}
+\end{figure}
+
+\begin{table*}[t]
+  \caption{Model 2: multinomial logistic regression of Rating, \textbf{reference = LOW}.
+  $B$ is the coefficient (SE in parentheses) and $\exp(B)$ the odds ratio relative to LOW.
+  $^{*}p<.05$, $^{**}p<.01$, $^{***}p<.001$.}
+  \label{tab:m2}
+  \begin{tabular}{l rr rr}
+    \toprule
+    & \multicolumn{2}{c}{MID vs LOW} & \multicolumn{2}{c}{TOP vs LOW}\\
+    \cmidrule(lr){2-3}\cmidrule(l){4-5}
+    Variable & $B$ (SE) & $\exp(B)$ & $B$ (SE) & $\exp(B)$\\
+    \midrule
+    Sentiment        & $2.32$ (0.15)$^{***}$  & 10.16 & $3.14$ (0.15)$^{***}$ & 23.15\\
+    Waited to enter  & $-0.94$ (0.23)$^{***}$ & 0.39  & $-1.13$ (0.21)$^{***}$ & 0.32\\
+    ln(1+followers)  & $0.30$ (0.07)$^{***}$  & 1.35  & $0.35$ (0.07)$^{***}$ & 1.42\\
+    ln(1+photos)     & $0.61$ (0.33)          & 1.85  & $0.83$ (0.32)$^{**}$  & 2.29\\
+    Season: autumn   & $0.03$ (0.23)          & 1.03  & $0.97$ (0.22)$^{***}$ & 2.64\\
+    \bottomrule
+  \end{tabular}
+\end{table*}
+
+% =====================================================================
+\section{Conclusion}
+Several clear patterns emerge. Waiting is a strongly negative factor for revisit; sentiment
+is also negative for revisit, but slightly positive for the rating, implying that review
+context affects the rating. Outside the context, the reviewer's 
+followers number affects positively both models which shows that the reviewer's identity
+impacts sometimes more than the review itself. Finally a weak revisit and rating correlation
+was important to deal with each model separately.
+
+\subsection{Limitations and Future Work}
+The most important limitation is that the implementation of those models is the lack of
+causality. This work focuses on identifying associations, not causal relations between
+ the variables. The correlation between those variables aims to open a door toward the causality
+ problem that most NLP models face. 
+On the other hand, while most spots are in Seoul and crowded zones, this study does not reflect a general conception
+of the review behavior, since the places were considered as a trending spot.
+More places and areas could bring diversity to the study and show more information.
+However, available data variables remain a powerful resource to analyze reviewer behavior.
+Another important point is the use of NLP models that not necessarily could capture the sentiment the
+reviewer tries to express. Future work with several NLP models, judged and labeled reviews by humans sentiment to improve
+sentiment accuracy could be implemented.
+
+% =====================================================================
+\section*{AI Use Disclosure}
+% >>> ESCRIBE TÚ ESTA DECLARACIÓN EN TU VOZ (es obligatoria y es TUYA).
+%     Plantilla honesta según lo permitido por el profesor
+%     (revisión de errores, chequeo gramatical, búsqueda de literatura):
+
+This extended abstract was written by the author; however, AI tools (Claude) were used to check
+grammar and typos, to translate Korean--English and English--Korean for the Korean literature
+review, and to suggest alternatives for several difficulties in this work. While it is true that
+recent works use AI as the rule and boost progress, the need for human curiosity remains. You can
+get the data, \LaTeX{} files, figures and code at this link for more detail:
+\url{https://github.com/JASorianoHernandez/AnalysisofOnlineReviewsofKoreanTouristAttractions}   % >>> AJUSTA esta frase a lo que de verdad hiciste.
+
+% =====================================================================
+%  REFERENCIAS
+% =====================================================================
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{refs}
+
+\end{document}
